@@ -39,9 +39,18 @@
                         @foreach($submissions as $sub)
                             <tr>
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('siswa.assignments.show', $sub->assignment_id) }}" class="fw-bold text-dark text-decoration-none" style="font-size: 0.95rem;">
-                                        {{ Str::limit($sub->assignment->title, 40) }}
-                                    </a>
+                                    @if($sub->assignment?->trashed())
+                                        <span class="fw-bold text-muted text-decoration-line-through" style="font-size: 0.95rem;">
+                                            {{ Str::limit($sub->assignment->title, 40) }}
+                                        </span>
+                                        <span class="badge bg-secondary-subtle text-secondary ms-1" style="font-size: 0.65rem;">Dihapus</span>
+                                    @elseif($sub->assignment)
+                                        <a href="{{ route('siswa.assignments.show', $sub->assignment_id) }}" class="fw-bold text-dark text-decoration-none" style="font-size: 0.95rem;">
+                                            {{ Str::limit($sub->assignment->title, 40) }}
+                                        </a>
+                                    @else
+                                        <span class="fw-bold text-muted" style="font-size: 0.95rem;">Tugas tidak tersedia</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <span class="badge bg-primary-subtle text-primary border-primary">

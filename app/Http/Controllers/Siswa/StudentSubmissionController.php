@@ -406,7 +406,11 @@ class StudentSubmissionController extends Controller
         abort_unless($student, 403);
 
         $submissions = AssignmentSubmission::where('student_id', $student->id)
-            ->with(['assignment.subject', 'assignment.teacher.user'])
+            // Keep the grade history visible even when the teacher has
+            // soft-deleted the assignment; otherwise `assignment` resolves
+            // to null and the view throws on `$sub->assignment->title`.
+            ->whereHas('assignment', fn ($q) => $q->withTrashed())
+            ->with(['assignment' => fn ($q) => $q->withTrashed()->with(['subject', 'teacher.user'])])
             ->latest('submitted_at')
             ->get();
 
